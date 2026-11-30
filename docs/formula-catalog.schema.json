@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BCP formula catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "namespace", "formulas"],
+  "properties": {
+    "format": {"const": "bcp.formula-catalog"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "namespace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+    },
+    "formulas": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/formula"}
+    }
+  },
+  "$defs": {
+    "formula": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "returns", "parameters"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+        "returns": {"enum": ["number", "boolean", "text", "list", "object", "any"]},
+        "deterministic": {"type": "boolean", "default": true},
+        "parameters": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/parameter"}
+        },
+        "display": {"$ref": "#/$defs/display"},
+        "description": {"type": "string", "maxLength": 4096}
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+        "type": {
+          "enum": ["expression", "text", "number", "boolean", "enum", "asset", "object", "variable", "list"]
+        },
+        "valueType": {
+          "enum": ["number", "boolean", "text", "list", "object", "any"]
+        },
+        "required": {"type": "boolean", "default": true},
+        "default": {},
+        "values": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "enum"}}},
+          "then": {"required": ["values"]}
+        }
+      ]
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "category": {"type": "string", "minLength": 1},
+        "icon": {"type": "string", "pattern": "^(assets|schemas)/[^/].*$"}
+      }
+    }
+  }
+}

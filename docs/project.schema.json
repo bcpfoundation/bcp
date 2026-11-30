@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BCP project.json",
+  "description": "Schema for the project manifest at the root of a BCP project.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "name",
+    "requires",
+    "entryScene",
+    "display"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "format": {
+      "const": "bcp"
+    },
+    "version": {
+      "type": "string",
+      "description": "BCP manifest format version, independent of the project version.",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "requires": {
+      "type": "array",
+      "description": "The BCP packages required to interpret the project.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": {
+        "const": "bcp.core"
+      },
+      "items": {
+        "type": "string",
+        "pattern": "^(bcp\\.core|bcp\\.ext\\.[a-z0-9][a-z0-9._-]*)$"
+      }
+    },
+    "entryScene": {
+      "type": "string",
+      "description": "POSIX-style path to the first scene, relative to the project root.",
+      "pattern": "^scenes/(?:[A-Za-z0-9._-]+/)+[A-Za-z0-9._-]+\\.json$"
+    },
+    "catalog": {
+      "type": "object",
+      "description": "Project-local declarative catalogs for non-core blocks and formulas.",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "formulas"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^schemas/blocks/[A-Za-z0-9._-]+\\.json$"
+          }
+        },
+        "formulas": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^schemas/formulas/[A-Za-z0-9._-]+\\.json$"
+          }
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "description": "Logical display dimensions. They do not change the canonical BCP coordinate system.",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resizable": {
+          "type": "boolean",
+          "default": false
+        },
+        "fullscreen": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

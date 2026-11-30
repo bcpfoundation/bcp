@@ -1,0 +1,68 @@
+(*
+   BCP DSL 0.1
+   The lexer removes blank/comment-only lines and emits INDENT/DEDENT.
+   NEWLINE separates two significant logical lines.
+*)
+
+document       = object , EOF ;
+
+object         = "sprite" , WS , string , NEWLINE ,
+                 INDENT , object-member , { object-member } , DEDENT ;
+
+object-member  = looks-section | handler ;
+
+looks-section  = "looks" , ":" , NEWLINE ,
+                 INDENT , look-entry , { look-entry } , DEDENT ;
+
+look-entry     = identifier , WS , string , NEWLINE ;
+
+handler        = "on" , WS , qualified-name , ":" , NEWLINE ,
+                 INDENT , statement , { statement } , DEDENT ;
+
+statement      = if-block | scoped-call | leaf-call ;
+
+if-block       = "if" , WS , expression , ":" , NEWLINE ,
+                 INDENT , statement , { statement } , DEDENT ;
+
+scoped-call    = qualified-name , [ call-arguments ] , ":" , NEWLINE ,
+                 INDENT , statement , { statement } , DEDENT ;
+
+leaf-call      = call-expression , NEWLINE ;
+call-expression = qualified-name , call-arguments ;
+
+call-arguments = "(" , [ argument , { "," , argument } ] , ")" ;
+
+argument       = value | call-expression ;
+expression     = value | call-expression ;
+
+value          = string | number | boolean | "null" | list ;
+list           = "[" , [ value , { "," , value } ] , "]" ;
+boolean        = "true" | "false" ;
+
+qualified-name = namespace , ":" , identifier ;
+namespace      = namespace-segment , { "." , namespace-segment } ;
+
+identifier        = identifier-start , { identifier-char } ;
+namespace-segment = namespace-start , { namespace-char } ;
+
+identifier-start = letter | "_" ;
+identifier-char  = letter | digit | "_" | "-" ;
+namespace-start  = letter | digit | "_" ;
+namespace-char   = letter | digit | "_" | "-" ;
+
+number         = [ "-" | "+" ] ,
+                 ( digit , { digit } , [ "." , { digit } ]
+                 | "." , digit , { digit } ) ,
+                 [ ( "e" | "E" ) , [ "-" | "+" ] , digit , { digit } ] ;
+
+string         = '"' , { string-char | escape } , '"' ;
+escape         = "\\\\" | "\\\"" | "\\n" | "\\r" | "\\t" ;
+
+letter         = ? ASCII letter A-Z or a-z ? ;
+digit          = ? ASCII digit 0-9 ? ;
+string-char    = ? any UTF-8 character except quote, backslash, or newline ? ;
+WS             = ? one or more ASCII spaces ? ;
+NEWLINE        = ? logical line boundary ? ;
+INDENT         = ? indentation increased by exactly two spaces ? ;
+DEDENT         = ? indentation returned to a previous level ? ;
+EOF            = ? end of input after all DEDENT tokens ? ;

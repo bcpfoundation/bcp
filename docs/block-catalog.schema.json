@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BCP block catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "namespace", "blocks"],
+  "properties": {
+    "format": {"const": "bcp.block-catalog"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "namespace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+    },
+    "blocks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/block"}
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "children", "parameters"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+        "role": {"enum": ["event", "statement", "container"]},
+        "children": {"enum": ["forbidden", "required", "optional"]},
+        "parameters": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/parameter"}
+        },
+        "display": {"$ref": "#/$defs/display"},
+        "description": {"type": "string", "maxLength": 4096}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"role": {"const": "event"}}},
+          "then": {"properties": {"children": {"const": "required"}}}
+        },
+        {
+          "if": {"properties": {"role": {"const": "statement"}}},
+          "then": {"properties": {"children": {"const": "forbidden"}}}
+        },
+        {
+          "if": {"properties": {"role": {"const": "container"}}},
+          "then": {"properties": {"children": {"enum": ["required", "optional"]}}}
+        }
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+        "type": {
+          "enum": ["expression", "text", "number", "boolean", "enum", "asset", "object", "variable", "list"]
+        },
+        "valueType": {
+          "enum": ["number", "boolean", "text", "list", "object", "any"]
+        },
+        "required": {"type": "boolean", "default": true},
+        "default": {},
+        "values": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "enum"}}},
+          "then": {"required": ["values"]}
+        }
+      ]
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "category": {"type": "string", "minLength": 1},
+        "color": {"type": "string", "minLength": 1},
+        "icon": {"type": "string", "pattern": "^(assets|schemas)/[^/].*$"}
+      }
+    }
+  }
+}
