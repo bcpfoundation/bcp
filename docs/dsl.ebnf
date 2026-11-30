@@ -55,12 +55,14 @@ number         = [ "-" | "+" ] ,
                  | "." , digit , { digit } ) ,
                  [ ( "e" | "E" ) , [ "-" | "+" ] , digit , { digit } ] ;
 
-string         = '"' , { string-char | escape } , '"' ;
-escape         = "\\\\" | "\\\"" | "\\n" | "\\r" | "\\t" ;
+string         = quotation-mark , { string-char | escape } , quotation-mark ;
+escape         = backslash , ( backslash | quotation-mark | "n" | "r" | "t" ) ;
 
 letter         = ? ASCII letter A-Z or a-z ? ;
 digit          = ? ASCII digit 0-9 ? ;
 string-char    = ? any UTF-8 character except quote, backslash, or newline ? ;
+quotation-mark = ? U+0022 QUOTATION MARK ? ;
+backslash      = ? U+005C REVERSE SOLIDUS ? ;
 WS             = ? one or more ASCII spaces ? ;
 NEWLINE        = ? logical line boundary ? ;
 INDENT         = ? indentation increased by exactly two spaces ? ;
