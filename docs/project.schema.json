@@ -60,11 +60,11 @@
     "entryScene": {
       "type": "string",
       "description": "POSIX-style path to the first scene, relative to the project root.",
-      "pattern": "^scenes/(?:[A-Za-z0-9._-]+/)+[A-Za-z0-9._-]+\\.json$"
+      "pattern": "^scenes/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)+[A-Za-z0-9_-][A-Za-z0-9._-]*\\.json$"
     },
     "catalog": {
       "type": "object",
-      "description": "Project-local declarative catalogs for non-core blocks and formulas.",
+      "description": "Project-local declarative catalogs for non-core blocks, formulas, and fallbacks.",
       "additionalProperties": false,
       "required": [
         "blocks",
@@ -76,7 +76,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^schemas/blocks/[A-Za-z0-9._-]+\\.json$"
+            "pattern": "^schemas/blocks/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.json$"
           }
         },
         "formulas": {
@@ -84,7 +84,15 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^schemas/formulas/[A-Za-z0-9._-]+\\.json$"
+            "pattern": "^schemas/formulas/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.json$"
+          }
+        },
+        "fallbacks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^schemas/fallbacks/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.json$"
           }
         }
       }

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BCP fallback catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "namespace"],
+  "properties": {
+    "format": {"const": "bcp.fallbacks"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "namespace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_][A-Za-z0-9_-]*)*$",
+      "not": {"const": "core"}
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "parameters", "body"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+          "parameters": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "body": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        }
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "parameters", "expression"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+          "parameters": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "expression": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

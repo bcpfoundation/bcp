@@ -9,7 +9,8 @@
     "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
     "namespace": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_][A-Za-z0-9_-]*)*$",
+      "not": { "const": "core" }
     },
     "blocks": {
       "type": "array",
@@ -82,7 +83,38 @@
         "label": {"type": "string", "minLength": 1},
         "category": {"type": "string", "minLength": 1},
         "color": {"type": "string", "minLength": 1},
-        "icon": {"type": "string", "pattern": "^(assets|schemas)/[^/].*$"}
+        "icon": {
+          "type": "string",
+          "pattern": "^(assets|schemas)/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$"
+        },
+        "rows": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1
+        },
+        "locales": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {"type": "string", "minLength": 1},
+              "category": {"type": "string", "minLength": 1},
+              "rows": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "minItems": 1
+              },
+              "enumLabels": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {"type": "string", "minLength": 1}
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

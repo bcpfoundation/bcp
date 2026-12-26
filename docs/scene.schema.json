@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BCP scene.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "name", "objects"],
+  "properties": {
+    "format": {"const": "bcp.scene"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128},
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"},
+          "file": {
+            "type": "string",
+            "pattern": "^scenes/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)+[A-Za-z0-9_-][A-Za-z0-9._-]*\\.bcp$"
+          }
+        }
+      }
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "initial"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 128},
+          "initial": {}
+        }
+      }
+    },
+    "lists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "initial"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 128},
+          "initial": {"type": "array"}
+        }
+      }
+    },
+    "extensions": {"type": "object"}
+  }
+}
